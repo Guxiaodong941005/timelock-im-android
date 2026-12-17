@@ -1,0 +1,3 @@
+-keep class com.timelock.im.demo.** { *; }
+-keep class com.timelock.im.sdk.** { *; }
+-keep class com.timelock.im.uikit.** { *; }

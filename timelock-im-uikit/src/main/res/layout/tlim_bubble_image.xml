@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.imageview.ShapeableImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tlim_iv_picture"
+    android:layout_width="140dp"
+    android:layout_height="180dp"
+    android:background="@drawable/tlim_bg_image_placeholder"
+    android:scaleType="centerCrop"
+    android:contentDescription="@null"
+    app:shapeAppearanceOverlay="@style/TLIMRoundedImage12" />

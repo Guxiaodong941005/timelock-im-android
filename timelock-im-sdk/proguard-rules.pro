@@ -1,0 +1,2 @@
+-keep class com.timelock.im.sdk.** { *; }
+-keep interface com.timelock.im.sdk.** { *; }

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/tlim_surface_white"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="@color/tlim_border" />
+
+    <!-- 主输入栏行（最小高度 56dp，对齐 iOS TLIMChatInputBar） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="9dp">
+
+        <ImageButton
+            android:id="@+id/tlim_btn_voice_toggle"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginBottom="1dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/tlim_ic_voice_toggle"
+            android:contentDescription="@null" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1">
+
+            <EditText
+                android:id="@+id/tlim_et_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="38dp"
+                android:maxHeight="100dp"
+                android:background="@drawable/tlim_bg_input_field"
+                android:gravity="center_vertical"
+                android:hint="@string/tlim_input_hint"
+                android:imeOptions="actionSend"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="4"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:textColor="@color/tlim_text_primary"
+                android:textColorHint="@color/tlim_text_hint"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tlim_btn_speak"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:background="@drawable/tlim_bg_input_field"
+                android:gravity="center"
+                android:text="@string/tlim_hold_to_talk"
+                android:textColor="@color/tlim_text_icon_dark"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/tlim_btn_emoji"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="1dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/tlim_ic_emoji"
+            android:contentDescription="@null" />
+
+        <ImageButton
+            android:id="@+id/tlim_btn_more_plugin"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginBottom="1dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/tlim_ic_plus_circle"
+            android:contentDescription="@null" />
+    </LinearLayout>
+
+    <!-- 表情面板（216dp 高，对齐 iOS kTLIMEmojiPanelHeight） -->
+    <LinearLayout
+        android:id="@+id/tlim_emoji_panel"
+        android:layout_width="match_parent"
+        android:layout_height="216dp"
+        android:background="@color/tlim_page_bg"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tlim_recycler_emoji"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="6dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1px"
+            android:background="@color/tlim_border" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@color/tlim_surface_white"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="12dp">
+
+            <ImageButton
+                android:id="@+id/tlim_btn_emoji_delete"
+                android:layout_width="48dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/tlim_bg_emoji_action"
+                android:src="@drawable/tlim_ic_backspace"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tlim_btn_emoji_send"
+                android:layout_width="62dp"
+                android:layout_height="32dp"
+                android:background="@drawable/tlim_bg_emoji_send_disabled"
+                android:gravity="center"
+                android:text="@string/tlim_send"
+                android:textColor="@color/tlim_text_read_status"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 更多插件扩展面板（110dp 高，3 项：照片、拍摄、锁计划） -->
+    <LinearLayout
+        android:id="@+id/tlim_plugin_panel"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:background="@color/tlim_page_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="30dp"
+        android:paddingEnd="30dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/tlim_plugin_album"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/tlim_bg_plugin_card"
+                android:elevation="2dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/tlim_ic_album"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="@string/tlim_plugin_album"
+                android:textColor="@color/tlim_text_slate_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tlim_plugin_camera"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/tlim_bg_plugin_card"
+                android:elevation="2dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/tlim_ic_camera"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="@string/tlim_plugin_camera"
+                android:textColor="@color/tlim_text_slate_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tlim_plugin_plan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/tlim_bg_plugin_card"
+                android:elevation="2dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/tlim_ic_lock"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="@string/tlim_plugin_plan"
+                android:textColor="@color/tlim_text_slate_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

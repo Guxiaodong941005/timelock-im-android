@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tlim_messages_title">消息</string>
+    <string name="tlim_stranger_title">陌生人聊天</string>
+    <string name="tlim_stranger_entry_name">陌生人消息</string>
+    <string name="tlim_stranger_entry_default">点击查看陌生人消息</string>
+    <string name="tlim_empty_messages">暂无聊天消息</string>
+    <string name="tlim_empty_strangers">暂无陌生人消息</string>
+    <string name="tlim_system_notice">系统通知</string>
+    <string name="tlim_chat_default_title">聊天</string>
+    <string name="tlim_read_label">已读</string>
+    <string name="tlim_input_hint">输入消息...</string>
+    <string name="tlim_hold_to_talk">按住 说话</string>
+    <string name="tlim_release_to_finish">松开 结束</string>
+    <string name="tlim_hud_slide_up_cancel">手指上滑，取消发送</string>
+    <string name="tlim_hud_release_cancel">松开手指，取消发送</string>
+    <string name="tlim_hud_too_short">说话时间太短</string>
+    <string name="tlim_send">发送</string>
+    <string name="tlim_plugin_album">照片</string>
+    <string name="tlim_plugin_camera">拍摄</string>
+    <string name="tlim_plugin_plan">锁计划</string>
+    <string name="tlim_add_friend_banner_tip">添加为好友更快找到对方</string>
+    <string name="tlim_add_friend_btn">添加</string>
+    <string name="tlim_plan_card_tag_default">🔒 计划通知</string>
+    <string name="tlim_plan_card_title_default">锁定计划任务</string>
+    <string name="tlim_plan_card_status_default">状态已变更</string>
+    <string name="tlim_plan_card_action_hint">点击查看计划详情 ➔</string>
+    <string name="tlim_action_copy">复制</string>
+    <string name="tlim_action_recall">撤回</string>
+    <string name="tlim_action_delete">删除</string>
+    <string name="tlim_action_pin">置顶</string>
+    <string name="tlim_action_unpin">取消置顶</string>
+    <string name="tlim_action_cancel">取消</string>
+    <string name="tlim_action_confirm">确定</string>
+    <string name="tlim_confirm_delete_msg">确认删除？</string>
+    <string name="tlim_confirm_delete_conv">删除聊天并清空聊天记录</string>
+</resources>

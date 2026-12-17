@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_messages"
+        android:icon="@drawable/demo_ic_tab_chat"
+        android:title="@string/tab_messages" />
+    <item
+        android:id="@+id/nav_contacts"
+        android:icon="@drawable/demo_ic_tab_contacts"
+        android:title="@string/tab_contacts" />
+    <item
+        android:id="@+id/nav_me"
+        android:icon="@drawable/demo_ic_tab_me"
+        android:title="@string/tab_me" />
+</menu>

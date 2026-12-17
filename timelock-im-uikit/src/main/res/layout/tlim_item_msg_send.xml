@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/tlim_tv_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="2dp"
+        android:textColor="@color/tlim_text_hint"
+        android:textSize="11sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/tlim_iv_avatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="14dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tlim_tv_time" />
+
+    <FrameLayout
+        android:id="@+id/tlim_bubble_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="60dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/tlim_bg_bubble_send"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toStartOf="@id/tlim_iv_avatar"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tlim_iv_avatar" />
+
+    <ProgressBar
+        android:id="@+id/tlim_pb_sending"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tlim_bubble_container"
+        app:layout_constraintEnd_toStartOf="@id/tlim_bubble_container"
+        app:layout_constraintTop_toTopOf="@id/tlim_bubble_container" />
+
+    <TextView
+        android:id="@+id/tlim_btn_retry"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/tlim_bg_retry_btn"
+        android:gravity="center"
+        android:text="!"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tlim_bubble_container"
+        app:layout_constraintEnd_toStartOf="@id/tlim_bubble_container"
+        app:layout_constraintTop_toTopOf="@id/tlim_bubble_container" />
+
+    <TextView
+        android:id="@+id/tlim_tv_read_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:layout_marginBottom="2dp"
+        android:text="@string/tlim_read_label"
+        android:textColor="@color/tlim_text_read_status"
+        android:textSize="11sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tlim_bubble_container"
+        app:layout_constraintEnd_toStartOf="@id/tlim_bubble_container" />
+</androidx.constraintlayout.widget.ConstraintLayout>

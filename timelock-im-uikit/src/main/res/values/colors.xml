@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 页面与容器底色（对齐最新 iOS IM UI） -->
+    <color name="tlim_page_bg">#F8FAFC</color>
+    <color name="tlim_surface_white">#FFFFFF</color>
+    <color name="tlim_divider">#F1F5F9</color>
+    <color name="tlim_border">#E2E8F0</color>
+    <color name="tlim_pinned_bg">#F4F6F9</color>
+
+    <!-- 气泡与主题色 -->
+    <color name="tlim_bubble_send">#38BDF8</color>
+    <color name="tlim_bubble_recv">#FFFFFF</color>
+    <color name="tlim_accent_sky">#38BDF8</color>
+    <color name="tlim_accent_sky_dark">#0284C7</color>
+    <color name="tlim_accent_pin">#3370FF</color>
+    <color name="tlim_danger_red">#EF4444</color>
+    <color name="tlim_add_friend_red">#DC3A3A</color>
+
+    <!-- 文本色 -->
+    <color name="tlim_text_primary">#111111</color>
+    <color name="tlim_text_slate_dark">#1E293B</color>
+    <color name="tlim_text_icon_dark">#334155</color>
+    <color name="tlim_text_secondary">#666666</color>
+    <color name="tlim_text_slate_muted">#64748B</color>
+    <color name="tlim_text_hint">#999999</color>
+    <color name="tlim_text_read_status">#94A3B8</color>
+    <color name="tlim_empty_icon">#CBD5E1</color>
+
+    <!-- 昵称身份标识色（对齐 FontAndColorMacros.h） -->
+    <color name="tlim_name_system">#7700FF</color>
+    <color name="tlim_name_vip_normal">#FF0000</color>
+    <color name="tlim_name_vip_super">#CD7F32</color>
+    <color name="tlim_name_stranger">#5FD8FF</color>
+
+    <!-- 特殊消息与控件 -->
+    <color name="tlim_revoked_pill_bg">#EBEBEB</color>
+    <color name="tlim_input_field_bg">#F1F5F9</color>
+    <color name="tlim_input_field_pressed">#E2E8F0</color>
+    <color name="tlim_video_card_bg">#1E293B</color>
+    <color name="tlim_plugin_album">#0284C7</color>
+    <color name="tlim_plugin_camera">#10B981</color>
+    <color name="tlim_plugin_plan">#F59E0B</color>
+    <color name="tlim_hud_recording_bg">#C7000000</color>
+    <color name="tlim_hud_cancel_bg">#E0661A1A</color>
+    <color name="tlim_hud_cancel_text">#FCA5A5</color>
+</resources>

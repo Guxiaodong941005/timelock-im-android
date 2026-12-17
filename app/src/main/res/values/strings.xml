@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TimeLock IM Demo</string>
+    <string name="tab_messages">消息</string>
+    <string name="tab_contacts">通讯录</string>
+    <string name="tab_me">我的</string>
+    <string name="login_connect">登录并连接 IM</string>
+    <string name="login_verifying">正在验证登录信息…</string>
+</resources>

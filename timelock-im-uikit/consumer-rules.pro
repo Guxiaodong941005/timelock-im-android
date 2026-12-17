@@ -1,0 +1,2 @@
+-keep class com.timelock.im.uikit.** { *; }
+-keep interface com.timelock.im.uikit.** { *; }
