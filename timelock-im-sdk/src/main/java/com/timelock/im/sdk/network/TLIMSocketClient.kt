@@ -118,6 +118,10 @@ class TLIMSocketClient(
 
     @Volatile
     private var cachedDeviceToken: String? = prefs.getString(KEY_CACHED_DEVICE_TOKEN, null)
+    private var authSentPushChannel: String? = null
+
+    @Volatile
+    private var cachedPushChannel: String? = prefs.getString(KEY_CACHED_PUSH_CHANNEL, null)
 
     private val pendingRequests = HashMap<String, PendingRequest>()
     private val unauthedPacketQueue = ArrayList<PendingRequest>()
@@ -164,13 +168,38 @@ class TLIMSocketClient(
             }
         }
 
+    /**
+     * 国内厂商推送通道 wire 名 (huawei/xiaomi/oppo/vivo/honor/meizu)。
+     * 与 deviceToken 同样持久化并在变化时补绑；null 表示未上报通道 (服务端将无法路由 Android 离线推送)。
+     */
+    var pushChannel: String?
+        get() = cachedPushChannel
+        set(value) {
+            val normalized = value?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+            if (normalized == cachedPushChannel) return
+            cachedPushChannel = normalized
+            prefs.edit().apply {
+                if (normalized != null) putString(KEY_CACHED_PUSH_CHANNEL, normalized)
+                else remove(KEY_CACHED_PUSH_CHANNEL)
+            }.apply()
+
+            socketExecutor.execute {
+                if (isAuthed && normalized != authSentPushChannel) {
+                    sendAuthPacket()
+                }
+            }
+        }
+
     fun clearCachedDeviceToken() {
         cachedDeviceToken = null
-        prefs.edit().remove(KEY_CACHED_DEVICE_TOKEN).apply()
+        cachedPushChannel = null
+        prefs.edit().remove(KEY_CACHED_DEVICE_TOKEN).remove(KEY_CACHED_PUSH_CHANNEL).apply()
         socketExecutor.execute {
             cachedDeviceToken = null
+            cachedPushChannel = null
             authSentDeviceToken = null
-            prefs.edit().remove(KEY_CACHED_DEVICE_TOKEN).apply()
+            authSentPushChannel = null
+            prefs.edit().remove(KEY_CACHED_DEVICE_TOKEN).remove(KEY_CACHED_PUSH_CHANNEL).apply()
         }
     }
 
@@ -371,6 +400,7 @@ class TLIMSocketClient(
     private fun internalDisconnect() {
         stopHeartbeatTimer()
         authSentDeviceToken = null
+        authSentPushChannel = null
         sessionGeneration++
         webSocket?.let { ws ->
             try {
@@ -405,16 +435,23 @@ class TLIMSocketClient(
 
     private fun sendAuthPacket() {
         val currentDeviceToken = cachedDeviceToken
+        val currentPushChannel = cachedPushChannel
         val authData = JSONObject().apply {
             put("userId", userId)
             put("token", token)
             put("platform", options.platform)
             put("appVersion", options.appVersion)
+            // 固定 android：服务端据此区分 APNs 与国内厂商通道路由
+            put("devicePlatform", "android")
+            if (!currentPushChannel.isNullOrEmpty()) {
+                put("pushChannel", currentPushChannel)
+            }
             if (!currentDeviceToken.isNullOrEmpty()) {
                 put("deviceToken", currentDeviceToken)
             }
         }
         authSentDeviceToken = currentDeviceToken
+        authSentPushChannel = currentPushChannel
         val authPacket = TLIMPacket.create(TLIMCmd.AUTH, null, authData)
         internalSendPacketDirectly(authPacket) { success, _, errorMsg ->
             if (!success) {
@@ -456,6 +493,7 @@ class TLIMSocketClient(
                 if (packet.cmd == TLIMCmd.AUTH) {
                     if (state == TLIMSocketState.AUTHED) {
                         authSentDeviceToken = null
+            authSentPushChannel = null
                     } else {
                         handleDisconnectOccurred()
                     }
@@ -534,7 +572,9 @@ class TLIMSocketClient(
                 flushUnauthedPacketQueue()
 
                 val curDeviceToken = cachedDeviceToken
-                if (!curDeviceToken.isNullOrEmpty() && curDeviceToken != authSentDeviceToken) {
+                val curPushChannel = cachedPushChannel
+                if ((!curDeviceToken.isNullOrEmpty() && curDeviceToken != authSentDeviceToken) ||
+                    curPushChannel != authSentPushChannel) {
                     sendAuthPacket()
                 }
             } else if ((packet.code == TLIMError.AUTH_FAIL || packet.code == TLIMError.UNAUTHORIZED) && !didRefreshToken) {
@@ -877,6 +917,7 @@ class TLIMSocketClient(
         private const val TAG = "TLIMSocket"
         private const val PREFS_NAME = "tlim_socket_prefs"
         private const val KEY_CACHED_DEVICE_TOKEN = "tlim_cached_device_token"
+        private const val KEY_CACHED_PUSH_CHANNEL = "tlim_cached_push_channel"
         private const val HEARTBEAT_INTERVAL_SECONDS = 20L
         private const val HEARTBEAT_TIMEOUT_SECONDS = 8L
         private const val PACKET_TIMEOUT_SECONDS = 8L

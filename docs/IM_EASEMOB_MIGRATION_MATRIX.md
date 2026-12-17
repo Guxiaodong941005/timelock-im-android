@@ -36,7 +36,7 @@
 | 群聊/聊天室 | 未实现 | 不要迁移；需要单独协议和表设计 |
 | 多端同时在线 | 未实现，单点登录 | 若需要多端，服务端 SessionManager 必须重构 |
 | 长期消息漫游 | 7 天保留 | 需要调整保留期、存储和分页策略 |
-| Android 厂商推送 | 未完整实现 | 接入华为/小米/OPPO/vivo/FCM 后再启用后台断连 |
+| Android 厂商推送 | 已实现 (国内厂商通道) | 华为/荣耀/小米/OPPO/vivo/魅族已接入自研后台路由；不接 FCM/第三方聚合。宿主需集成厂商 SDK 并上报 token+通道，服务端配置凭证后启用 |
 | 视频拍摄发送 | 协议/UI 部分具备，SDK 便捷发送入口不足 | 补 `sendVideoMessage` 及录制流程 |
 | 引用消息 UI | 服务端 ext 已支持，Android UI 不完整 | 需要补引用气泡和点击跳转 |
 | 对端已读离线恢复 | 不完整 | 服务端会话列表需补 `peerReadSeq` |
@@ -67,7 +67,7 @@ im.provider=self
 
 1. **WebSocket 主入口**：Spring WS `/server/im-ws` 与 Netty `im.ws.port` 二选一作为长期主入口。
 2. **独立后台 SDK**：当前不存在 Maven artifact；外部服务接入前要先定义 facade/SPI。
-3. **推送体系**：APNs 已具备；Android 厂商推送需要设备类型和通道扩展。
+3. **推送体系**：APNs 已具备；Android 国内厂商推送已具备 (设备平台/通道路由已实现)，宿主仍需完成厂商 SDK 集成与凭证配置。
 4. **消息保留期**：默认 7 天，是否满足产品合规和用户体验要求。
 5. **密钥治理**：历史配置中的密钥不应继续硬编码在仓库，应迁移并轮换。
 
@@ -91,5 +91,5 @@ Android 与后台至少共同验证：
 1. 先按现有文档完成 Android 单聊和后台 `im.provider=self` 灰度。
 2. 补服务端 `peerReadSeq` 和用户资料 `vipType`。
 3. 明确 WS 单入口，保留协议一致性自动化测试。
-4. 接 Android 厂商推送，之后再调整 `disconnectInBackground=true`。
+4. 宿主完成厂商推送 SDK 集成与联调后，再调整 `disconnectInBackground=true`。
 5. 若需要外部 Java 服务接入，再抽独立后台 IM facade/Maven module。

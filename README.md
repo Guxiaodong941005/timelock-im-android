@@ -36,7 +36,7 @@ AndroidIM/
 
 ### 1. 通信协议与状态机（`timelock-im-sdk`）
 - **WebSocket 协议命令字**：`1001/1002` AUTH、`1003/1004` HEARTBEAT、`1005` AUTH_KICK、`2001/2002` MSG_SEND、`2003/2004` MSG_PUSH、`2005/2006` MSG_READ、`2007/2008` MSG_REVOKE、`2009` MSG_READ_NOTIFY、`3001/3002` SYNC_PULL。
-- **连接可靠性**：20s 心跳 + 8s 半开探测；8s ACK 超时与 `seq` + `cmd+1` 精确匹配；鉴权前排队队列；401/1004 触发一次 Token 刷新保护；指数退避重连（1s~30s + 抖动）；`ConnectivityManager` 网络切换感知；SDK 的 `disconnectInBackground` 默认开启，超出 3 秒宽限期后断连。Demo 尚未接入厂商推送，已显式关闭此选项。
+- **连接可靠性**：20s 心跳 + 8s 半开探测；8s ACK 超时与 `seq` + `cmd+1` 精确匹配；鉴权前排队队列；401/1004 触发一次 Token 刷新保护；指数退避重连（1s~30s + 抖动）；`ConnectivityManager` 网络切换感知；SDK 的 `disconnectInBackground` 默认开启，超出 3 秒宽限期后断连。Demo 未内置厂商推送 SDK (接入为宿主工作，见接入文档第 9 章)，已显式关闭此选项。
 - **离线增量同步**：近期 7 天会话 4 路有界并发按 `lastSeq` 逐页补齐 + 收件箱按 `beforeTime` 回扫（水位回退 5 分钟覆盖离线撤回，`earliest + 1` 处理同毫秒边界）+ FastJSON `{"$ref": ...}` 占位数组过滤 + `GET /server/im-manage/conversations` 已读与置顶对齐。
 - **本地 SQLite（按 `userId` 隔离）**：`t_im_message`、`t_im_conversation`、`t_im_sync_cursor`、`t_im_deleted_message` 四张表，复合游标 `(timestamp, effectiveSeq, client_msg_id)` 分页、本地删除墓碑防复活、单向撤回状态保护。
 - **REST & 媒体上传**：内置 `TLIMAesCipher`（AES-128-ECB/PKCS5Padding，默认密钥 `CHANGE_ME_16BYTE`），支持图片 <= 1600px 白底 JPEG 压缩上传 (`/server/file-manage/upload-img`) 与语音上传 (`/server/common/upload-audio`)，以及相对 key 解密校验。
@@ -56,7 +56,7 @@ AndroidIM/
 val options = TLIMOptions(
     baseUrl = TLIMOptions.DEFAULT_DEV_BASE_URL, // 测试服 http://127.0.0.1:8091
     enableSelfIM = true,
-    disconnectInBackground = false, // 暂无独立推送通道，进程可运行时保留连接
+    disconnectInBackground = false, // 未接厂商推送前保持连接；接入推送并验证后再改为 true
     enableDebugLog = BuildConfig.DEBUG,
     tokenRefreshHandler = TLIMTokenRefreshHandler { callback ->
         // 鉴权 1004/401 时刷新业务 Token 后回调
@@ -102,7 +102,7 @@ Demo 在真实账号登录后申请 Android 13 及以上系统的通知权限。
 
 - `MessageNotifications` 通过 `chatManager().incomingMessageHandler` 获取每批每个会话最新的首次入库未读消息。前台、离线演示、免打扰、撤回、重复消息和退后台之前的历史补拉保持静默。
 - 按 Home 退到后台，等待至少 5 秒再从对端发送。连接正常时应出现系统通知，点击后应打开对应聊天。关闭通知权限重测，消息仍应入库。
-- 回到前台且连接仍可用时会强制增量同步。进程回收后重新打开，客户端先鉴权再恢复历史和补拉。无需 Google Play 服务。进程冻结、回收或被强行停止后无法靠 WebSocket 实时提醒，需接入厂商推送才能覆盖进程已回收的情况。
+- 回到前台且连接仍可用时会强制增量同步。进程回收后重新打开，客户端先鉴权再恢复历史和补拉。无需 Google Play 服务。进程冻结、回收或被强行停止后无法靠 WebSocket 实时提醒，服务端已支持国内厂商通道离线推送 (华为/荣耀/小米/OPPO/vivo/魅族)，宿主集成厂商推送 SDK 并调用 `setDeviceToken(token, TLIMPushChannel.X)` 即可覆盖进程已回收的情况，详见接入文档第 9 章。
 
 ---
 

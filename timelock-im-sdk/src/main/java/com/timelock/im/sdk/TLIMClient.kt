@@ -313,10 +313,24 @@ class TLIMClient private constructor() : TLIMSocketClientDelegate {
     }
 
     /**
-     * 设置/更新推送 DeviceToken（如华为/小米/FCM Token），晚于登录到达时自动在已鉴权连接上补绑。
+     * 设置/更新推送 DeviceToken（如华为/小米 Token），晚于登录到达时自动在已鉴权连接上补绑。
+     * 不修改已设置的推送通道；仅兼容旧调用，新接入请使用 [setDeviceToken] 双参版本。
      */
     fun setDeviceToken(deviceToken: String?) {
         ensureInited()
+        socketClient.deviceToken = deviceToken
+    }
+
+    /**
+     * 设置/更新推送 DeviceToken 与国内厂商推送通道。
+     * 服务端按 pushChannel 路由离线推送；通道缺失时 Android 离线推送不可用。
+     *
+     * @param deviceToken 厂商推送 SDK 返回的 token（华为 pushToken/小米 regId/OPPO registrationId/vivo regId/荣耀 pushToken/魅族 pushId）
+     * @param pushChannel 通道；宿主一般集成与设备厂商一致的推送 SDK，可参考 [TLIMPushChannel.fromManufacturer]
+     */
+    fun setDeviceToken(deviceToken: String?, pushChannel: TLIMPushChannel?) {
+        ensureInited()
+        socketClient.pushChannel = pushChannel?.wireName
         socketClient.deviceToken = deviceToken
     }
 

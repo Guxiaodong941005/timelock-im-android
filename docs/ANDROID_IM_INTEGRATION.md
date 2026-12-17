@@ -23,7 +23,7 @@ app                 完整 Demo        对标 EaseIM Demo
 以下能力当前没有实现或没有完整产品入口，接入时不要按环信 SDK 直接迁移：
 
 - 群聊、聊天室、多端同时在线、消息漫游多年存储。
-- 离线厂商推送（华为/小米/OPPO/vivo/FCM）。`setDeviceToken` 已预留，但 Demo 当前依赖进程存活时的 WebSocket；后台离线推送链路尚未完成。
+- FCM 及任何第三方聚合推送。离线推送仅支持国内厂商通道（华为/荣耀/小米/OPPO/vivo/魅族），由自研后台直连各厂商推送服务；推送通道集成是宿主 App 的工作，SDK 只负责 token 上报。
 - 视频消息拍摄的完整业务入口；协议和 UI 有兜底展示，但 SDK 没有 `sendVideoMessage` 便捷工厂。
 - 引用回复 UI；服务端已规范 `ext.reply_*`，Android UIKit 当前未提供完整引用气泡。
 - SDK 发布制品。当前没有配置 `maven-publish` 或版本化 AAR 发布，宿主需要源码依赖或自行发布私有 Maven。
@@ -357,19 +357,60 @@ SDK 登录后会：
 
 ---
 
-## 9. 通知与后台策略
+## 9. 通知、后台策略与国内厂商离线推送
 
-当前 Demo 未接入厂商推送，因此：
+### 9.1 离线推送架构
+
+服务端已内置自研国内厂商推送路由（**不接 FCM、不用第三方聚合推送**），支持华为/荣耀/小米/OPPO/vivo/魅族六家通道。分工与当年接环信时一致：
+
+```text
+宿主 App:  集成厂商推送 SDK -> onNewToken 回调拿到 token
+IM SDK:    setDeviceToken(token, channel) -> AUTH 上报 devicePlatform=android + pushChannel
+服务端:    按 pushChannel 路由到对应厂商推送服务 -> 通知栏展示
+用户点击:  拉起 App -> IM SDK 重连 + 离线同步 (链路现成)
+```
+
+### 9.2 宿主接入步骤
+
+1. 在厂商开放平台为应用开通推送服务，拿到凭证（appId/appKey/appSecret 等）交给后台配置。
+2. 按厂商文档集成对应推送 SDK（华为 HMS Push Kit / 小米 MiPush / OPPO PUSH / vivo PUSH / 荣耀推送 / 魅族推送）。
+3. 在 token 回调中上报给 IM SDK：
+
+```kotlin
+// 华为示例 (HmsMessageService.onNewToken 内)
+TLIMClient.getInstance().setDeviceToken(token, TLIMPushChannel.HUAWEI)
+
+// 通用写法：按设备厂商自动推断通道 (仅代表性默认，集成哪家通道由宿主决定)
+val channel = TLIMPushChannel.fromManufacturer()
+TLIMClient.getInstance().setDeviceToken(token, channel)
+```
+
+4. token 刷新时厂商 SDK 会再次回调，重复调用即可；SDK 持久化缓存并在已鉴权连接上自动补绑。
+5. 通道与 token 对应关系：
+
+| 通道 | token 名称 | 厂商 SDK 回调 |
+| --- | --- | --- |
+| huawei | pushToken | `HmsMessageService.onNewToken` |
+| honor | pushToken | `HonorMessageService.onNewToken` |
+| xiaomi | regId | `MiPushClient` 注册回调 / `onReceiveRegisterResult` |
+| oppo | registrationId | `PushCallback` onRegister |
+| vivo | regId | `PushClient` turnOnPush 回调 |
+| meizu | pushId | `MzPushMessageReceiver` onRegisterStatus |
+
+6. 进程杀死后能否收到推送取决于厂商通道，与 IM SDK 进程状态无关——这正是该方案的价值。
+
+### 9.3 注意事项
+
+- **不要在未接推送前把 `disconnectInBackground` 设为 `true`**；接入推送并通过真机验证后再打开。
+- 一台设备通常只需集成与本机厂商一致的一家通道；`TLIMPushChannel.fromManufacturer()` 只是便利推断，不能替代宿主对 HMS Core 缺失等场景的判断。
+- 同一设备换厂商 ROM/刷机后 token 与通道可能失配，以厂商 SDK 实际回调为准。
+- 服务端凭证未配置的通道，离线推送跳过（不影响在线消息）。联调时先看服务端启动日志确认通道已启用。
+- 各家对通知栏消息有类目/配额限制（IM 类消息需在厂商平台申请"服务与通讯/系统消息"类别），详见后台接入文档 4.4 节。
+
+### 9.4 进程存活时的行为（不变）
 
 - `DemoSessionStore.buildOptions()` 中 `disconnectInBackground=false`。
 - 进程存活且网络可用时，退后台仍可通过 WebSocket 收消息并弹出本地通知。
-- 进程冻结、回收或被强杀后，WebSocket 无法保证唤醒；必须接入厂商推送或 FCM 才能覆盖该场景。
-
-接入推送后的建议：
-
-1. 在厂商 SDK 回调中调用 `TLIMClient.getInstance().setDeviceToken(token)`。
-2. 后端为 Android 增加设备类型和推送通道字段；当前后端 APNs 逻辑主要服务 iOS。
-3. 再将 `disconnectInBackground` 设为 `true`，让后台离线消息统一走推送。
 
 ---
 
